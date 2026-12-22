@@ -4,9 +4,27 @@ const helmet = require('helmet');
 require('./utils/erroresAsync');
 
 const app = express();
-const ORIGENES = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',');
+const ORIGENES = (process.env.FRONTEND_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173').split(',');
+app.set('trust proxy', 1); // en Render la app está detrás de un proxy HTTPS
 
-app.use(helmet());
+// Política de seguridad del contenido: solo lo propio, Google Fonts, Google Analytics,
+// fotos externas (https) y la redirección al checkout de Mercado Pago.
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://www.googletagmanager.com'],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      imgSrc: ["'self'", 'data:', 'https:'],
+      connectSrc: ["'self'", 'https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://www.googletagmanager.com'],
+      formAction: ["'self'", 'https://*.mercadopago.com', 'https://*.mercadopago.com.pe'],
+      frameAncestors: ["'self'"],
+      // En local (http://localhost) no se fuerza https
+      upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null,
+    },
+  },
+}));
 app.use(cors({ origin: ORIGENES }));
 app.use(express.json({ limit: '50kb' }));
 
@@ -18,6 +36,9 @@ app.use('/api/solicitudes', require('./routes/solicitudes.routes'));
 app.use('/api/pagos', require('./routes/pagos.routes'));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }));
+
+// Frontend compilado, SEO (robots.txt, sitemap.xml) y GA4 en la misma URL
+require('./web').montar(app);
 
 // Errores no controlados: mensaje genérico al cliente, detalle solo en la consola
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
