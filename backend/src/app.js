@@ -4,8 +4,8 @@ const helmet = require('helmet');
 require('./utils/erroresAsync');
 
 const app = express();
-const ORIGENES = (process.env.FRONTEND_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173').split(',');
-app.set('trust proxy', 1); // en Render la app está detrás de un proxy HTTPS
+const ORIGENES = require('./utils/urlPublica').origenesFrontend();
+app.set('trust proxy', 1); // en la nube (Railway/Render) la app está detrás de un proxy HTTPS
 
 // Política de seguridad del contenido: solo lo propio, Google Fonts, Google Analytics,
 // fotos externas (https) y la redirección al checkout de Mercado Pago.

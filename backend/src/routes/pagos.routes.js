@@ -94,7 +94,7 @@ router.post('/solicitudes/:id/mercadopago', verificarToken, permitir('apoderado'
     const monto = await costos.matriculaCentimos(s.nivelId);
     const inst = await institucion.obtener();
     const usuario = await usuarios.porId(req.usuario.id);
-    const urlBase = (process.env.FRONTEND_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173').split(',')[0];
+    const urlBase = require('../utils/urlPublica').origenesFrontend()[0];
     const pref = await mp.crearPreferencia({
       solicitudId: s.id,
       intento,

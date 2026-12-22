@@ -16,7 +16,7 @@ La **V1** era solo frontend con datos de prueba. La **V2** agrega:
 
 La **versión final** agrega lo trabajado en las últimas semanas del curso:
 
-- **Publicado en la nube**: Render (API + frontend en una sola URL) y MySQL en Aiven, con conexión cifrada (TLS).
+- **Publicado en la nube**: Railway (API + frontend en una sola URL y MySQL en el mismo proyecto).
 - **SEO técnico (Semana 13)**: título y meta description con longitud recomendada, URL canónica, Open Graph
   con imagen de 1200 × 630, datos estructurados `School` (JSON-LD), `robots.txt` y `sitemap.xml`.
 - **Google Analytics 4 (Semana 15)**: `page_view` por ruta, `login`, `sign_up`, `begin_checkout` y
@@ -250,22 +250,38 @@ El servicio educativo está exonerado de IGV, por eso no se desglosa impuesto.
 
 ## Despliegue en la nube (versión final)
 
-| Parte | Servicio (plan gratis) | Detalle |
-|---|---|---|
-| Base de datos | **Aiven for MySQL** (Free) | La primera vez que arranca, el servidor crea `matricula_db` con `schema.sql` y `datos.sql`. |
-| API + frontend | **Render** (Free, Blueprint `render.yaml`) | Compila el frontend (`frontend/dist`) y lo sirve el mismo Express: una sola URL, sin CORS. |
+La app y la base de datos están en **Railway** (plan gratis, sin tarjeta), en un mismo proyecto:
+
+| Servicio en Railway | Qué es |
+|---|---|
+| **MySQL** | Base de datos. La primera vez que arranca la app se crea `matricula_db` con `schema.sql` y `datos.sql`. |
+| **matricula-v2** | Este repositorio. `npm run build` compila el frontend y `npm start` levanta Express, que sirve la API y el frontend en una sola URL (sin CORS). |
 
 Pasos:
 
-1. En Aiven crear un servicio **MySQL Free** y copiar *Host*, *Port*, *User*, *Password* y el **CA certificate**.
-2. En Render: **New → Blueprint** → elegir este repositorio (lee `render.yaml`).
-3. Llenar las variables: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_CA` (texto del certificado),
-   `MP_ACCESS_TOKEN` (credencial de prueba de Mercado Pago) y, si se usa, `GA_MEASUREMENT_ID` (G-XXXXXXX).
-   `JWT_SECRET` lo genera Render. `DB_SSL=true` y `NODE_ENV=production` ya vienen en el blueprint.
-4. Deploy. Render da la URL pública (`https://….onrender.com`); con ella se arman la URL canónica, Open Graph,
-   `sitemap.xml` y las URL de retorno de Mercado Pago (no hace falta configurarlas aparte).
+1. En railway.com: **New Project → Deploy from GitHub repo → emilio2025/matricula-v2** (lee `railway.json`).
+2. En el mismo proyecto: **+ Create → Database → MySQL**.
+3. En el servicio de la app, pestaña **Variables**, agregar (las de MySQL se enlazan con referencias):
 
-> En el plan Free, Render apaga el servicio tras 15 minutos sin visitas: la primera visita puede tardar ~1 minuto.
+   | Variable | Valor |
+   |---|---|
+   | `DB_HOST` | `${{MySQL.MYSQLHOST}}` |
+   | `DB_PORT` | `${{MySQL.MYSQLPORT}}` |
+   | `DB_USER` | `${{MySQL.MYSQLUSER}}` |
+   | `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
+   | `DB_NAME` | `matricula_db` |
+   | `JWT_SECRET` | texto aleatorio de 32 caracteres o más |
+   | `NODE_ENV` | `production` |
+   | `MP_ACCESS_TOKEN` | credencial de prueba de Mercado Pago (`APP_USR-…`) |
+   | `GA_MEASUREMENT_ID` | opcional: ID de Google Analytics 4 (`G-…`) |
+
+4. **Settings → Networking → Generate Domain**. Con esa URL (`https://….up.railway.app`) se arman solas la URL canónica,
+   Open Graph, `sitemap.xml` y las URL de retorno de Mercado Pago.
+5. Para ver la base en **MySQL Workbench**: en el servicio MySQL, pestaña *Variables*, usar el host y puerto públicos
+   (`MYSQL_PUBLIC_URL`) con el usuario `root` y su contraseña.
+
+> En el plan gratis los servicios se duermen si nadie entra por un rato y despiertan con la siguiente visita
+> (la primera carga puede tardar unos segundos). Como alternativa, `render.yaml` permite desplegarlo en Render.
 
 ### Comprobar el SEO y la analítica
 

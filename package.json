@@ -1,0 +1,12 @@
+{
+  "name": "matricula-los-andes",
+  "private": true,
+  "description": "Sistema de matrícula en línea: build y arranque en la nube (Railway/Render)",
+  "scripts": {
+    "build": "cd frontend && npm ci && npm run build && cd ../backend && npm ci --omit=dev",
+    "start": "cd backend && npm start"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

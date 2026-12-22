@@ -12,9 +12,10 @@ const express = require('express');
 const DIST = path.join(__dirname, '..', '..', 'frontend', 'dist');
 const PUBLICAS = ['/', '/oferta', '/requisitos', '/vacantes', '/preguntas'];
 
+const { urlPublica } = require('./utils/urlPublica');
+
 function urlSitio(req) {
-  const env = (process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
-  return env || `${req.protocol}://${req.get('host')}`;
+  return urlPublica() || `${req.protocol}://${req.get('host')}`;
 }
 
 function etiquetaGA() {
