@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { institucion as institucionInicial, niveles } from '../data/catalogo';
+import { evento } from '../analytics';
 import { api } from '../api';
 import { useAuth } from './AuthContext';
 
@@ -102,6 +103,7 @@ export function DataProvider({ children }) {
   const iniciarMercadoPago = async (id) => {
     const d = await api(`/pagos/solicitudes/${id}/mercadopago`, { method: 'POST' });
     if (d.solicitud) reemplazar(d.solicitud);
+    evento('begin_checkout', { currency: 'PEN', items: [{ item_id: id, item_name: 'Matrícula' }] });
     return d;
   };
 
@@ -110,6 +112,11 @@ export function DataProvider({ children }) {
     try {
       const d = await api(`/pagos/solicitudes/${id}/mercadopago/confirmar`, { method: 'POST', body: { paymentId: paymentId || null } });
       reemplazar(d.solicitud);
+      const pago = d.solicitud?.pago;
+      // purchase con transaction_id: GA4 no cuenta dos veces la misma venta si se recarga la página
+      if (d.resultado === 'aprobado' && pago?.estado === 'pagado') {
+        evento('purchase', { transaction_id: String(pago.cargoId || pago.referencia || id), value: pago.monto / 100, currency: 'PEN', items: [{ item_id: id, item_name: 'Matrícula', price: pago.monto / 100, quantity: 1 }] });
+      }
       return { ok: true, resultado: d.resultado };
     } catch (e) {
       if (e.datos?.solicitud) reemplazar(e.datos.solicitud);

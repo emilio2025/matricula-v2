@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api, guardarToken, hayToken } from '../api';
+import { evento } from '../analytics';
 
 const AuthContext = createContext(null);
 
@@ -24,12 +25,12 @@ export function AuthProvider({ children }) {
 
   // V2: POST /api/auth/login (contraseña verificada con bcrypt y sesión con JWT)
   const login = async (email, password) => {
-    try { return iniciar(await api('/auth/login', { method: 'POST', body: { email: email.trim(), password } })); }
+    try { const r = iniciar(await api('/auth/login', { method: 'POST', body: { email: email.trim(), password } })); evento('login', { method: 'email' }); return r; }
     catch (e) { return { ok: false, error: e.message }; }
   };
 
   const registrar = async ({ nombre, dni, email, password }) => {
-    try { return iniciar(await api('/auth/registro', { method: 'POST', body: { nombre, dni, email: email.trim(), password } })); }
+    try { const r = iniciar(await api('/auth/registro', { method: 'POST', body: { nombre, dni, email: email.trim(), password } })); evento('sign_up', { method: 'email' }); return r; }
     catch (e) { return { ok: false, error: e.message }; }
   };
 

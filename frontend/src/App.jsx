@@ -1,4 +1,6 @@
-import { Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
+import { vistaPagina } from './analytics';
 import PublicLayout from './components/PublicLayout';
 import PanelLayout from './components/PanelLayout';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -26,6 +28,10 @@ import Perfil from './pages/comun/Perfil';
 import PreguntasFrecuentes from './pages/publico/PreguntasFrecuentes';
 
 export default function App() {
+  const { pathname } = useLocation();
+  // GA4: una vista de página por ruta (después de que cada página pone su título)
+  useEffect(() => { const t = setTimeout(() => vistaPagina(pathname), 300); return () => clearTimeout(t); }, [pathname]);
+
   return (
     <Routes>
       <Route element={<PublicLayout />}>
