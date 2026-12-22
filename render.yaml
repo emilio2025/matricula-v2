@@ -1,0 +1,36 @@
+# Despliegue en Render (plan Free): un solo servicio web con la API y el frontend.
+# Render → New → Blueprint → elegir este repositorio. Los valores sync:false se llenan en el panel.
+services:
+  - type: web
+    name: matricula-los-andes
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: cd frontend && npm ci && npm run build && cd ../backend && npm ci --omit=dev
+    startCommand: cd backend && npm start
+    healthCheckPath: /api/salud
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_SSL
+        value: "true"
+      - key: DB_NAME
+        value: matricula_db
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_CA
+        sync: false
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: GA_MEASUREMENT_ID
+        sync: false

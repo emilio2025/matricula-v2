@@ -1,4 +1,4 @@
-# Sistema de Matrícula en Línea – Versión 2 (API REST + pasarela de pago)
+# Sistema de Matrícula en Línea – Versión final (en la nube)
 
 Proyecto N° 11 · AIS84 Comercio Electrónico y Marketing Digital – UNAMBA
 Responsable: **Paniagua Ferrel, Jhosep Emilio** · Docente: Daryl Andrés Huamaní López
@@ -13,6 +13,15 @@ La **V1** era solo frontend con datos de prueba. La **V2** agrega:
 - **Pasarela de pago Mercado Pago (Checkout Pro)** para pagar la matrícula con tarjeta, en modo de prueba.
   Culqi queda como alternativa (requiere RUC) y sin llaves funciona un **modo simulado**.
 - **Base de datos MySQL** (`matricula_db`, 10 tablas) con consultas parametrizadas (mysql2) y transacciones.
+
+La **versión final** agrega lo trabajado en las últimas semanas del curso:
+
+- **Publicado en la nube**: Render (API + frontend en una sola URL) y MySQL en Aiven, con conexión cifrada (TLS).
+- **SEO técnico (Semana 13)**: título y meta description con longitud recomendada, URL canónica, Open Graph
+  con imagen de 1200 × 630, datos estructurados `School` (JSON-LD), `robots.txt` y `sitemap.xml`.
+- **Google Analytics 4 (Semana 15)**: `page_view` por ruta, `login`, `sign_up`, `begin_checkout` y
+  `purchase` con `transaction_id` (no cuenta dos veces la misma venta).
+- **Seguridad**: Content-Security-Policy con helmet, secretos solo en variables de entorno.
 
 ## Estructura
 
@@ -239,6 +248,27 @@ El servicio educativo está exonerado de IGV, por eso no se desglosa impuesto.
 | POST | /api/pagos/webhook/culqi | Culqi | Confirmación asíncrona de pagos |
 | GET | /api/pagos | secretaría, director | Reporte de pagos y recaudación |
 
-## Próxima versión (V3)
+## Despliegue en la nube (versión final)
 
-Validación con librería (zod/express-validator), migración del pago a la API de Orders de Mercado Pago y despliegue.
+| Parte | Servicio (plan gratis) | Detalle |
+|---|---|---|
+| Base de datos | **Aiven for MySQL** (Free) | La primera vez que arranca, el servidor crea `matricula_db` con `schema.sql` y `datos.sql`. |
+| API + frontend | **Render** (Free, Blueprint `render.yaml`) | Compila el frontend (`frontend/dist`) y lo sirve el mismo Express: una sola URL, sin CORS. |
+
+Pasos:
+
+1. En Aiven crear un servicio **MySQL Free** y copiar *Host*, *Port*, *User*, *Password* y el **CA certificate**.
+2. En Render: **New → Blueprint** → elegir este repositorio (lee `render.yaml`).
+3. Llenar las variables: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_CA` (texto del certificado),
+   `MP_ACCESS_TOKEN` (credencial de prueba de Mercado Pago) y, si se usa, `GA_MEASUREMENT_ID` (G-XXXXXXX).
+   `JWT_SECRET` lo genera Render. `DB_SSL=true` y `NODE_ENV=production` ya vienen en el blueprint.
+4. Deploy. Render da la URL pública (`https://….onrender.com`); con ella se arman la URL canónica, Open Graph,
+   `sitemap.xml` y las URL de retorno de Mercado Pago (no hace falta configurarlas aparte).
+
+> En el plan Free, Render apaga el servicio tras 15 minutos sin visitas: la primera visita puede tardar ~1 minuto.
+
+### Comprobar el SEO y la analítica
+
+- `…/robots.txt` y `…/sitemap.xml` responden con la URL pública.
+- Ctrl+U en la página de inicio: `<title>`, `meta description`, `canonical`, `og:*` y `application/ld+json`.
+- GA4 → Administrar → DebugView (o Tiempo real): eventos `page_view`, `login`, `begin_checkout` y `purchase`.
