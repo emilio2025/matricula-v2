@@ -12,7 +12,7 @@ export default function Inicio() {
   const totalVacantes = secciones.reduce((acc, s) => acc + Math.max(0, s.capacidad - s.matriculados), 0);
 
   useEffect(() => {
-    document.title = `Matrícula ${institucion.periodo} | ${institucion.nombre}`;
+    document.title = `Matrícula ${institucion.periodo} en línea en Abancay | I.E. Los Andes`;
   }, []);
 
   return (
