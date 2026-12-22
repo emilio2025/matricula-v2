@@ -9,7 +9,15 @@ async function iniciar() {
 
   // Conexión a MySQL
   try {
-    await db.verificarConexion();
+    try {
+      await db.verificarConexion();
+    } catch (e) {
+      // Primera vez en la nube: la base aún no existe, se crea con schema.sql y datos.sql
+      if (!['ER_BAD_DB_ERROR', 'ER_NO_SUCH_TABLE'].includes(e.code)) throw e;
+      console.log('La base matricula_db no existe todavía: creándola...');
+      require('child_process').execFileSync(process.execPath, [require('path').join(__dirname, '..', 'scripts', 'crear-bd.js')], { stdio: 'inherit', env: process.env });
+      await db.verificarConexion();
+    }
   } catch (e) {
     console.error(`No se pudo conectar a MySQL (${e.code || e.message}).`);
     console.error('Revisa que MySQL esté encendido, los datos DB_* de backend/.env y que hayas creado la base con: npm run db:crear');

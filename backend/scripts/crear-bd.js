@@ -13,6 +13,10 @@ const mysql = require('mysql2/promise');
     password: process.env.DB_PASSWORD || '',
     multipleStatements: true, // solo este script de instalación ejecuta archivos .sql completos
     charset: 'utf8mb4',
+    // En la nube (Aiven): conexión cifrada; DB_CA es el certificado de la CA en texto PEM
+    ...(process.env.DB_SSL === 'true' && {
+      ssl: { ca: process.env.DB_CA ? process.env.DB_CA.replace(/\\n/g, '\n') : undefined, rejectUnauthorized: true },
+    }),
   });
   for (const archivo of ['schema.sql', 'datos.sql']) {
     const sql = fs.readFileSync(path.join(__dirname, '..', 'database', archivo), 'utf8');

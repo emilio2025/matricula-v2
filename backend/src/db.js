@@ -7,6 +7,14 @@
 const mysql = require('mysql2/promise');
 const semilla = require('./datos/semilla');
 
+// En la nube (Aiven, TiDB, etc.) la conexión va cifrada con TLS.
+// DB_SSL=true activa TLS; DB_CA (certificado de la CA, texto PEM) verifica al servidor.
+function opcionesSSL() {
+  if (process.env.DB_SSL !== 'true') return {};
+  const ca = process.env.DB_CA ? process.env.DB_CA.replace(/\\n/g, '\n') : undefined;
+  return { ssl: ca ? { ca, rejectUnauthorized: true } : { rejectUnauthorized: true } };
+}
+
 const pool = mysql.createPool({
   host: process.env.DB_HOST || 'localhost',
   port: Number(process.env.DB_PORT || 3306),
@@ -18,6 +26,7 @@ const pool = mysql.createPool({
   dateStrings: true, // las fechas DATE llegan como 'AAAA-MM-DD'
   decimalNumbers: true, // DECIMAL llega como número
   charset: 'utf8mb4',
+  ...opcionesSSL(),
 });
 
 const hoy = () => new Date().toISOString().slice(0, 10);
@@ -265,6 +274,7 @@ async function verificarConexion() {
 }
 
 module.exports = {
+  opcionesSSL,
   pool, transaccion, verificarConexion, hoy,
   usuarios, institucion, costos, secciones, solicitudes, pagos, intentos, eventos,
   catalogo: { niveles: semilla.niveles, grados: semilla.grados },
