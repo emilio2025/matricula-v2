@@ -143,6 +143,7 @@ const usuarios = [
   { id: 'u2', email: 'alumno@demo.pe', clave: CLAVE_DEMO, nombre: 'Kevin Huillca Soto', dni: '74125896', rol: 'apoderado' },
   { id: 'u3', email: 'secretaria@demo.pe', clave: CLAVE_DEMO, nombre: 'Lucía Mendoza Ayala', dni: '41236985', rol: 'secretaria' },
   { id: 'u4', email: 'director@demo.pe', clave: CLAVE_DEMO, nombre: 'Jorge Palomino Rivas', dni: '31258746', rol: 'director' },
+  { id: 'u5', email: 'admin@demo.pe', clave: CLAVE_DEMO, nombre: 'Carlos Huamán Ccorahua', dni: '42587163', rol: 'admin' },
 ];
 
 const ESTADOS = {

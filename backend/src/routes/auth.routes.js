@@ -17,6 +17,7 @@ router.post('/login', async (req, res) => {
   const u = await usuarios.porEmail(email);
   const valida = u ? await bcrypt.compare(password, u.passwordHash) : false;
   if (!valida) return res.status(401).json({ error: 'Correo o contraseña incorrectos.' });
+  if (!u.activo) return res.status(403).json({ error: 'Tu cuenta está desactivada. Comunícate con el administrador.' });
   res.json({ token: firmarToken(u), usuario: publico(u) });
 });
 
@@ -46,6 +47,7 @@ router.post('/registro', async (req, res) => {
 router.get('/yo', verificarToken, async (req, res) => {
   const u = await usuarios.porId(req.usuario.id);
   if (!u) return res.status(404).json({ error: 'Usuario no encontrado.' });
+  if (!u.activo) return res.status(401).json({ error: 'Tu cuenta fue desactivada.' });
   res.json({ usuario: publico(u) });
 });
 

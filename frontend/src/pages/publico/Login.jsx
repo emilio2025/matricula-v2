@@ -12,6 +12,7 @@ const demos = [
   { rol: 'Alumno (instituto)', email: 'alumno@demo.pe' },
   { rol: 'Secretaría', email: 'secretaria@demo.pe' },
   { rol: 'Director', email: 'director@demo.pe' },
+  { rol: 'Administrador', email: 'admin@demo.pe' },
 ];
 
 export default function Login() {

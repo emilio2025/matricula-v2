@@ -29,6 +29,17 @@ esquemas.perfil = z.object({
   telefono: z.union([z.literal(''), esquemas.celular]).optional(),
 });
 
+// Administración de usuarios (solo rol admin)
+const ROLES = ['apoderado', 'secretaria', 'director', 'admin'];
+esquemas.usuarioAdmin = z.object({
+  nombre,
+  dni: esquemas.dni,
+  email: esquemas.email,
+  telefono: z.union([z.literal(''), esquemas.celular]).optional().default(''),
+  rol: z.enum(ROLES, { errorMap: () => ({ message: 'Elige un rol válido.' }) }),
+});
+esquemas.usuarioNuevo = esquemas.usuarioAdmin.extend({ password: esquemas.password });
+
 // Funciones cortas (devuelven true/false) construidas sobre zod
 const cumple = (esquema, v) => esquema.safeParse(v).success;
 const texto = (v, min = 1, max = 120) => cumple(z.string().max(max).refine((s) => s.trim().length >= min), v);
@@ -46,4 +57,4 @@ function validarBody(esquema, body) {
   return { error: [...new Set(r.error.issues.map((i) => i.message))].join(' ') };
 }
 
-module.exports = { z, esquemas, validarBody, texto, dni, email, celular, fecha, sinHtml, entero };
+module.exports = { z, ROLES, esquemas, validarBody, texto, dni, email, celular, fecha, sinHtml, entero };

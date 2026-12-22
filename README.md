@@ -21,6 +21,8 @@ La **versión final** agrega lo trabajado en las últimas semanas del curso:
   con imagen de 1200 × 630, datos estructurados `School` (JSON-LD), `robots.txt` y `sitemap.xml`.
 - **Google Analytics 4 (Semana 15)**: `page_view` por ruta, `login`, `sign_up`, `begin_checkout` y
   `purchase` con `transaction_id` (no cuenta dos veces la misma venta).
+- **Administrador de usuarios y roles**: el rol admin crea cuentas de secretaría, dirección, apoderado u otro
+  administrador, cambia su rol, asigna contraseñas y activa o desactiva cuentas (siempre queda un admin activo).
 - **Documentos adjuntos reales**: el apoderado sube PDF o imágenes (máx. 3 MB, se valida la firma del archivo) y
   secretaría los ve en una vista previa protegida con el token de sesión.
 - **Seguridad**: Content-Security-Policy con helmet, secretos solo en variables de entorno.
@@ -117,6 +119,7 @@ Para volver a los datos iniciales: `cd backend && npm run db:crear`.
 | Alumno de instituto | alumno@demo.pe | 123456 |
 | Secretaría | secretaria@demo.pe | 123456 |
 | Director | director@demo.pe | 123456 |
+| Administrador | admin@demo.pe | 123456 |
 
 La solicitud **MAT-2027-0001** (apoderado@demo.pe) está aprobada y con el pago pendiente: sirve para probar la pasarela.
 

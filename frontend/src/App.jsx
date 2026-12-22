@@ -25,6 +25,7 @@ import Dashboard from './pages/director/Dashboard';
 import Configuracion from './pages/director/Configuracion';
 import Nominas from './pages/secretaria/Nominas';
 import Perfil from './pages/comun/Perfil';
+import Usuarios from './pages/admin/Usuarios';
 import PreguntasFrecuentes from './pages/publico/PreguntasFrecuentes';
 
 export default function App() {
@@ -66,6 +67,11 @@ export default function App() {
         <Route path="/director/nominas" element={<Nominas />} />
         <Route path="/director/configuracion" element={<Configuracion />} />
         <Route path="/director/perfil" element={<Perfil />} />
+      </Route>
+
+      <Route element={<ProtectedRoute roles={['admin']}><PanelLayout /></ProtectedRoute>}>
+        <Route path="/admin" element={<Usuarios />} />
+        <Route path="/admin/perfil" element={<Perfil />} />
       </Route>
 
       <Route path="*" element={<NoEncontrado />} />

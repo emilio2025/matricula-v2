@@ -39,6 +39,7 @@ app.use('/api', require('./routes/catalogo.routes'));
 app.use('/api/secciones', require('./routes/secciones.routes'));
 app.use('/api/solicitudes', require('./routes/solicitudes.routes'));
 app.use('/api/pagos', require('./routes/pagos.routes'));
+app.use('/api/usuarios', require('./routes/usuarios.routes'));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }));
 

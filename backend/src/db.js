@@ -50,9 +50,21 @@ async function transaccion(fn) {
 const q = async (sql, params = [], conn = pool) => (await conn.query(sql, params))[0];
 
 // ----------------------------------------------------------------- usuarios
-const mapUsuario = (r) => r && ({ id: r.id, nombre: r.nombre, dni: r.dni, email: r.email, telefono: r.telefono, rol: r.rol, passwordHash: r.password_hash });
+const mapUsuario = (r) => r && ({ id: r.id, nombre: r.nombre, dni: r.dni, email: r.email, telefono: r.telefono, rol: r.rol, activo: r.activo === undefined ? true : !!r.activo, creadoEn: r.creado_en, passwordHash: r.password_hash });
 
 const usuarios = {
+  async listar() {
+    return (await q('SELECT * FROM usuarios ORDER BY creado_en DESC, id DESC')).map(mapUsuario);
+  },
+  async actualizar(id, { nombre, dni, email, telefono, rol }) {
+    await q('UPDATE usuarios SET nombre = ?, dni = ?, email = ?, telefono = ?, rol = ? WHERE id = ?', [nombre, dni, email, telefono, rol, id]);
+  },
+  async cambiarEstado(id, activo) {
+    await q('UPDATE usuarios SET activo = ? WHERE id = ?', [activo ? 1 : 0, id]);
+  },
+  async adminsActivos() {
+    return (await q("SELECT COUNT(*) AS n FROM usuarios WHERE rol = 'admin' AND activo = 1"))[0].n;
+  },
   async porEmail(email) {
     return mapUsuario((await q('SELECT * FROM usuarios WHERE LOWER(email) = LOWER(?)', [email]))[0]);
   },
@@ -295,6 +307,28 @@ async function migrar() {
   const faltan = [['archivo', 'MEDIUMBLOB NULL'], ['mime', 'VARCHAR(40) NULL'], ['archivo_nombre', 'VARCHAR(150) NULL']].filter(([c]) => !hay.has(c));
   for (const [c, tipo] of faltan) await q(`ALTER TABLE documentos_solicitud ADD COLUMN ${c} ${tipo}`);
   if (faltan.length) console.log(`Migración: columnas ${faltan.map(([c]) => c).join(', ')} agregadas a documentos_solicitud.`);
+
+  // V final: rol administrador y cuentas activas/desactivadas
+  const [col] = await q(`SELECT COLUMN_TYPE AS t FROM information_schema.COLUMNS
+                         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'usuarios' AND COLUMN_NAME = 'rol'`);
+  if (col && !String(col.t).includes("'admin'")) {
+    await q("ALTER TABLE usuarios MODIFY rol ENUM('apoderado','secretaria','director','admin') NOT NULL DEFAULT 'apoderado'");
+    console.log('Migración: rol admin agregado a usuarios.');
+  }
+  const [act] = await q(`SELECT 1 AS x FROM information_schema.COLUMNS
+                         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'usuarios' AND COLUMN_NAME = 'activo'`);
+  if (!act) {
+    await q('ALTER TABLE usuarios ADD COLUMN activo TINYINT(1) NOT NULL DEFAULT 1 AFTER rol');
+    console.log('Migración: columna activo agregada a usuarios.');
+  }
+  // Cuenta de administrador de demostración (si la base no tiene ninguno)
+  if ((await q("SELECT COUNT(*) AS n FROM usuarios WHERE rol = 'admin'"))[0].n === 0) {
+    const bcrypt = require('bcryptjs');
+    const a = semilla.usuarios.find((u) => u.rol === 'admin');
+    await q('INSERT IGNORE INTO usuarios (id, nombre, dni, email, telefono, rol, password_hash) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [a.id, a.nombre, a.dni, a.email, '', 'admin', await bcrypt.hash(a.clave, 10)]);
+    console.log(`Migración: cuenta de administrador ${a.email} creada.`);
+  }
 }
 
 module.exports = {

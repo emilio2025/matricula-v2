@@ -5,7 +5,7 @@ import { useUI } from '../../context/UIContext';
 import PageHeader from '../../components/PageHeader';
 import Icono from '../../components/Icono';
 
-const nombreRol = { apoderado: 'Apoderado / Alumno', secretaria: 'Secretaría académica', director: 'Dirección' };
+const nombreRol = { apoderado: 'Apoderado / Alumno', secretaria: 'Secretaría académica', director: 'Dirección', admin: 'Administrador' };
 
 export default function Perfil() {
   const { usuario, actualizarPerfil, cambiarPassword } = useAuth();

@@ -57,4 +57,4 @@ export function AuthProvider({ children }) {
 export const useAuth = () => useContext(AuthContext);
 
 export const rutaInicioPorRol = (rol) =>
-  ({ apoderado: '/portal', secretaria: '/secretaria', director: '/director' })[rol] || '/';
+  ({ apoderado: '/portal', secretaria: '/secretaria', director: '/director', admin: '/admin' })[rol] || '/';

@@ -31,14 +31,20 @@ const menus = {
     ] },
     { grupo: 'Cuenta', items: [{ to: '/director/perfil', texto: 'Mi perfil', icono: 'usuario' }] },
   ],
+  admin: [
+    { grupo: 'Administración', items: [
+      { to: '/admin', texto: 'Usuarios y roles', icono: 'usuarios', end: true },
+    ] },
+    { grupo: 'Cuenta', items: [{ to: '/admin/perfil', texto: 'Mi perfil', icono: 'usuario' }] },
+  ],
 };
 
-const nombreRol = { apoderado: 'Apoderado / Alumno', secretaria: 'Secretaría académica', director: 'Dirección' };
+const nombreRol = { apoderado: 'Apoderado / Alumno', secretaria: 'Secretaría académica', director: 'Dirección', admin: 'Administrador' };
 
 const migas = {
   portal: 'Mis solicitudes', nueva: 'Nueva matrícula', solicitud: 'Detalle', perfil: 'Mi perfil',
   secretaria: 'Solicitudes', vacantes: 'Secciones y vacantes', nominas: 'Nóminas por sección',
-  director: 'Dashboard', solicitudes: 'Solicitudes', configuracion: 'Configuración',
+  director: 'Dashboard', solicitudes: 'Solicitudes', configuracion: 'Configuración', admin: 'Usuarios y roles',
 };
 
 function useClickFuera(ref, cerrar) {
@@ -66,6 +72,7 @@ function notificacionesPara(usuario, solicitudes, secciones) {
       detalle: `${getNivel(s.nivelId).nombre} · ${getGrado(s.gradoId).nombre}`,
     }));
   }
+  if (usuario.rol === 'admin') return [];
   return secciones
     .filter((s) => s.matriculados / s.capacidad >= 0.9)
     .slice(0, 6)

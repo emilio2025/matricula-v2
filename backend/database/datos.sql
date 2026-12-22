@@ -10,7 +10,8 @@ INSERT INTO usuarios (id, nombre, dni, email, telefono, rol, password_hash) VALU
   ('u1', 'Rosa Quispe Huamán', '45879632', 'apoderado@demo.pe', '', 'apoderado', '$2a$10$itGlwhlUbmENpTK05n/X7OdXFrxAhfTjaYHjBMjr2gNBaBeqsKJ1a'),
   ('u2', 'Kevin Huillca Soto', '74125896', 'alumno@demo.pe', '', 'apoderado', '$2a$10$Y9iIFS5Pepn9ewgHUcQXm.ErRTLmUoASipSKB2F3spkzNLTwwytwG'),
   ('u3', 'Lucía Mendoza Ayala', '41236985', 'secretaria@demo.pe', '', 'secretaria', '$2a$10$7MbtZ7UhF5IDECRO1zeeFe22YS4pZU9q5idOvr2.K.QteOfXElbyC'),
-  ('u4', 'Jorge Palomino Rivas', '31258746', 'director@demo.pe', '', 'director', '$2a$10$.1VgPc8kSGoSPJ./OTT2NOJW/BDdalPBLp7mNPZJnb9dkXgydJtTS');
+  ('u4', 'Jorge Palomino Rivas', '31258746', 'director@demo.pe', '', 'director', '$2a$10$.1VgPc8kSGoSPJ./OTT2NOJW/BDdalPBLp7mNPZJnb9dkXgydJtTS'),
+  ('u5', 'Carlos Huamán Ccorahua', '42587163', 'admin@demo.pe', '', 'admin', '$2a$10$1FOEMyrvbhE1djX9jwNVYuUzUR.Iw0ktNOR.nlduZEZclMBhFnqEC');
 
 INSERT INTO institucion (id, nombre, lema, direccion, telefono, email, periodo, fecha_inicio_matricula, fecha_fin_matricula) VALUES
   (1, 'Institución Educativa Los Andes', 'Educación de calidad para el Apurímac', 'Av. Núñez 245, Abancay – Apurímac', '(083) 321-456', 'informes@losandes.edu.pe', '2027', '2026-09-15', '2027-03-15');
