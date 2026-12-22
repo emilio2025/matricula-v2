@@ -16,7 +16,9 @@ app.use(helmet({
       scriptSrc: ["'self'", "'unsafe-inline'", 'https://www.googletagmanager.com'],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
-      imgSrc: ["'self'", 'data:', 'https:'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+      frameSrc: ["'self'", 'blob:'],
+      objectSrc: ["'self'", 'blob:'],
       connectSrc: ["'self'", 'https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://www.googletagmanager.com'],
       formAction: ["'self'", 'https://*.mercadopago.com', 'https://*.mercadopago.com.pe'],
       frameAncestors: ["'self'"],
@@ -26,7 +28,10 @@ app.use(helmet({
   },
 }));
 app.use(cors({ origin: ORIGENES }));
-app.use(express.json({ limit: '50kb' }));
+// Cuerpo JSON pequeño para todo, salvo la subida de archivos (base64, hasta 3 MB de archivo)
+const jsonChico = express.json({ limit: '50kb' });
+const jsonArchivo = express.json({ limit: '5mb' });
+app.use((req, res, next) => (/\/archivos$/.test(req.path) ? jsonArchivo : jsonChico)(req, res, next));
 
 app.get('/api/salud', (req, res) => res.json({ ok: true, version: '2.0.0' }));
 app.use('/api/auth', require('./routes/auth.routes'));

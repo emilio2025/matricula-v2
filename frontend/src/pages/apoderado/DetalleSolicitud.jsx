@@ -7,6 +7,7 @@ import { getNivel, getGrado, formatearFecha, calcularEdad } from '../../data/cat
 import StatusBadge from '../../components/StatusBadge';
 import Loader from '../../components/Loader';
 import Icono from '../../components/Icono';
+import VistaDocumento from '../../components/VistaDocumento';
 import Historial from '../../components/Historial';
 import ZonaArchivo from '../../components/ZonaArchivo';
 import PagoMatricula from '../../components/PagoMatricula';
@@ -18,6 +19,8 @@ export default function DetalleSolicitud({ vista = 'apoderado' }) {
   const { solicitudes, secciones, cargando, subsanarSolicitud, institucion, nivelCfg } = useData();
   const { toast } = useUI();
   const [nuevosDocs, setNuevosDocs] = useState({});
+  const [nuevosArchivos, setNuevosArchivos] = useState({});
+  const [verDoc, setVerDoc] = useState(null);
 
   if (cargando) return <Loader filas={4} />;
   const s = solicitudes.find((x) => x.id === id);
@@ -33,7 +36,7 @@ export default function DetalleSolicitud({ vista = 'apoderado' }) {
 
   const subsanar = async () => {
     try {
-      await subsanarSolicitud(s.id, Object.keys(nuevosDocs));
+      await subsanarSolicitud(s.id, Object.keys(nuevosDocs), nuevosArchivos);
       setNuevosDocs({});
       toast('Observación subsanada. Tu solicitud volvió a revisión.');
     } catch (e) { toast(e.message, 'error'); }
@@ -42,6 +45,7 @@ export default function DetalleSolicitud({ vista = 'apoderado' }) {
 
   return (
     <>
+      {verDoc && <VistaDocumento solicitud={s} nombre={verDoc} onCerrar={() => setVerDoc(null)} />}
       <Link to={volver} className="back no-print"><Icono nombre="atras" tamano={16} /> Volver</Link>
       {state?.recienCreada && s.estado === 'pendiente' && (
         <div className="success-hero no-print">
@@ -70,7 +74,7 @@ export default function DetalleSolicitud({ vista = 'apoderado' }) {
           {vista === 'apoderado' && (
             <>
               {faltantes.map((r) => (
-                <ZonaArchivo key={r} etiqueta={r} archivo={nuevosDocs[r]} onArchivo={(nombre) => setNuevosDocs({ ...nuevosDocs, [r]: nombre })} />
+                <ZonaArchivo key={r} etiqueta={r} archivo={nuevosDocs[r]} onArchivo={(nombre, f) => { setNuevosDocs({ ...nuevosDocs, [r]: nombre }); setNuevosArchivos({ ...nuevosArchivos, [r]: f }); }} />
               ))}
               <button className="btn btn-primary mt" onClick={subsanar} disabled={!puedeSubsanar}>Enviar subsanación</button>
             </>
@@ -139,7 +143,12 @@ export default function DetalleSolicitud({ vista = 'apoderado' }) {
           <section className="card">
             <h3>Documentos ({s.documentos.length}/{nivel.requisitos.length})</h3>
             <ul className="checklist">
-              {nivel.requisitos.map((r) => <li key={r} className={s.documentos.includes(r) ? '' : 'missing'}>{r}</li>)}
+              {nivel.requisitos.map((r) => (
+                <li key={r} className={s.documentos.includes(r) ? '' : 'missing'}>
+                  {r}
+                  {s.archivos?.includes(r) && <button type="button" className="link-btn" onClick={() => setVerDoc(r)}> · ver archivo</button>}
+                </li>
+              ))}
             </ul>
           </section>
         </div>

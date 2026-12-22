@@ -12,7 +12,7 @@ const PASOS = ['Nivel y grado', 'Datos del alumno', 'Apoderado', 'Documentos', '
 
 export default function NuevaMatricula() {
   const { usuario } = useAuth();
-  const { crearSolicitud, secciones, vacantesLibres, nivelCfg } = useData();
+  const { crearSolicitud, subirArchivos, secciones, vacantesLibres, nivelCfg } = useData();
   const { toast } = useUI();
   const navigate = useNavigate();
 
@@ -23,6 +23,7 @@ export default function NuevaMatricula() {
   const [alumno, setAlumno] = useState({ dni: '', nombres: '', apellidos: '', fechaNacimiento: '', sexo: '', direccion: '' });
   const [apoderado, setApoderado] = useState({ dni: usuario.dni || '', nombres: usuario.nombre, parentesco: '', telefono: '', email: usuario.email });
   const [documentos, setDocumentos] = useState({});
+  const [archivos, setArchivos] = useState({}); // requisito → File (para la vista previa)
   const [acepta, setAcepta] = useState(false);
 
   const nivel = nivelId ? nivelCfg(nivelId) : null;
@@ -109,7 +110,9 @@ export default function NuevaMatricula() {
       setEnviando(false);
       return toast(e.message, 'error');
     }
-    toast(`Solicitud ${nueva.id} enviada.`);
+    const fallidos = await subirArchivos(nueva.id, archivos);
+    if (fallidos.length) toast(`Solicitud ${nueva.id} enviada, pero no se pudieron subir: ${fallidos.join(', ')}.`, 'error');
+    else toast(`Solicitud ${nueva.id} enviada.`);
     navigate(`/portal/solicitud/${nueva.id}`, { state: { recienCreada: true } });
   };
 
@@ -212,10 +215,10 @@ export default function NuevaMatricula() {
         {pasoActual === 'Documentos' && (
           <>
             <h2>Documentos requeridos – {nivel.nombre}</h2>
-            <p className="muted small">PDF o imagen. En esta versión el archivo no se sube al servidor, solo se registra el nombre.</p>
+            <p className="muted small">PDF o imagen de hasta 3 MB. Secretaría podrá ver cada archivo al revisar tu solicitud.</p>
             <div className="stack-sm">
               {nivel.requisitos.map((r) => (
-                <ZonaArchivo key={r} etiqueta={r} archivo={documentos[r]} onArchivo={(nombre) => setDocumentos({ ...documentos, [r]: nombre })} />
+                <ZonaArchivo key={r} etiqueta={r} archivo={documentos[r]} onArchivo={(nombre, f) => { setDocumentos({ ...documentos, [r]: nombre }); setArchivos({ ...archivos, [r]: f }); }} />
               ))}
             </div>
             {errores.documentos && <small className="error">{errores.documentos}</small>}

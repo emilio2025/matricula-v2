@@ -41,3 +41,26 @@ export async function api(ruta, { method = 'GET', body } = {}) {
   }
   return datos;
 }
+
+// Descarga un archivo protegido (vista previa de documentos) como Blob
+export async function apiArchivo(ruta) {
+  let r;
+  try {
+    r = await fetch(`${BASE}${ruta}`, { headers: { ...(token && { Authorization: `Bearer ${token}` }) } });
+  } catch {
+    throw new ErrorApi('No hay conexión con el servidor.', 0);
+  }
+  if (!r.ok) {
+    const datos = await r.json().catch(() => null);
+    throw new ErrorApi(datos?.error || `Error ${r.status} del servidor.`, r.status, datos);
+  }
+  return r.blob();
+}
+
+// Convierte un File en base64 (sin el prefijo data:...;base64,)
+export const aBase64 = (archivo) => new Promise((ok, mal) => {
+  const lector = new FileReader();
+  lector.onload = () => ok(String(lector.result).split(',')[1] || '');
+  lector.onerror = () => mal(new Error('No se pudo leer el archivo.'));
+  lector.readAsDataURL(archivo);
+});

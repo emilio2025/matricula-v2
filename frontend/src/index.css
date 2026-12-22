@@ -826,3 +826,16 @@ tr.clickable:hover .row-action { text-decoration: underline; }
 .pagos-resumen-grid small { color: var(--muted); }
 .btn-mp { background: #009ee3; border-color: #009ee3; }
 .btn-mp:hover:not(:disabled) { background: #0089c7; }
+
+/* Vista previa de documentos adjuntos */
+.modal.modal-doc { max-width: 860px; padding: 1.1rem 1.25rem 1.25rem; display: flex; flex-direction: column; max-height: calc(100vh - 32px); }
+.modal-doc-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .8rem; flex-wrap: wrap; }
+.modal-doc-acciones { display: flex; align-items: center; gap: .5rem; }
+.modal-doc-body { flex: 1; min-height: 0; display: grid; place-items: center; background: var(--bg, #f5f7fb); border-radius: 12px; overflow: auto; }
+.modal-doc-body iframe { width: 100%; height: 72vh; border: 0; border-radius: 12px; background: #fff; }
+.modal-doc-body img { max-width: 100%; max-height: 72vh; object-fit: contain; border-radius: 8px; }
+.doc-muestra { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin: 1.25rem; width: min(520px, 100%); box-shadow: var(--shadow-sm, 0 2px 8px rgba(0,0,0,.06)); }
+.doc-muestra h4 { margin: .6rem 0 .8rem; }
+.doc-muestra-sello { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--orange); background: var(--orange-bg); padding: .2rem .55rem; border-radius: 999px; }
+.dropzone small.error { color: var(--red); }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; font-size: .85em; color: var(--azul-700); text-decoration: underline; cursor: pointer; }

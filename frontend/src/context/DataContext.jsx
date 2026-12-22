@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { institucion as institucionInicial, niveles } from '../data/catalogo';
 import { evento } from '../analytics';
+import { aBase64 } from '../api';
 import { api } from '../api';
 import { useAuth } from './AuthContext';
 
@@ -58,7 +59,22 @@ export function DataProvider({ children }) {
     return nueva;
   };
 
-  const subsanarSolicitud = async (id, documentos) => reemplazar(await api(`/solicitudes/${id}/subsanar`, { method: 'POST', body: { documentos } }));
+  // Sube los archivos elegidos ({ requisito: File }) uno por uno; devuelve los que fallaron
+  const subirArchivos = async (id, archivos) => {
+    const fallidos = [];
+    for (const [nombre, f] of Object.entries(archivos || {})) {
+      if (!f) continue;
+      try {
+        reemplazar(await api(`/solicitudes/${id}/archivos`, { method: 'POST', body: { nombre, mime: f.type, archivoNombre: f.name, datos: await aBase64(f) } }));
+      } catch { fallidos.push(nombre); }
+    }
+    return fallidos;
+  };
+
+  const subsanarSolicitud = async (id, documentos, archivos) => {
+    await subirArchivos(id, archivos);
+    return reemplazar(await api(`/solicitudes/${id}/subsanar`, { method: 'POST', body: { documentos } }));
+  };
 
   const aprobarSolicitud = async (id, seccionId) => {
     const d = await api(`/solicitudes/${id}/aprobar`, { method: 'POST', body: { seccionId } });
@@ -132,7 +148,7 @@ export function DataProvider({ children }) {
     <DataContext.Provider
       value={{
         solicitudes, secciones, cargando, errorCarga, institucion, costos, nivelCfg,
-        crearSolicitud, subsanarSolicitud, aprobarSolicitud, observarSolicitud, actualizarSeccion,
+        crearSolicitud, subirArchivos, subsanarSolicitud, aprobarSolicitud, observarSolicitud, actualizarSeccion,
         guardarConfiguracion, pagarMatricula, iniciarMercadoPago, confirmarMercadoPago, recargarSolicitud, vacantesLibres,
       }}
     >

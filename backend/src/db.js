@@ -136,7 +136,7 @@ const mapPago = (p) => p && Object.fromEntries(Object.entries({
   desde: p.desde === null || p.desde === undefined ? null : Number(p.desde),
 }).filter(([, v]) => v !== null && v !== undefined));
 
-function armarSolicitud(r, docs, hist, pago) {
+function armarSolicitud(r, docs, hist, pago) { // docs: [{ nombre, tiene }]
   return {
     id: r.id,
     usuarioId: r.usuario_id,
@@ -148,7 +148,8 @@ function armarSolicitud(r, docs, hist, pago) {
     observacion: r.observacion,
     alumno: { dni: r.alumno_dni, nombres: r.alumno_nombres, apellidos: r.alumno_apellidos, fechaNacimiento: r.alumno_fecha_nacimiento, sexo: r.alumno_sexo, direccion: r.alumno_direccion },
     apoderado: r.apoderado_dni ? { dni: r.apoderado_dni, nombres: r.apoderado_nombres, parentesco: r.apoderado_parentesco, telefono: r.apoderado_telefono, email: r.apoderado_email } : null,
-    documentos: docs,
+    documentos: docs.map((d) => d.nombre),
+    archivos: docs.filter((d) => d.tiene).map((d) => d.nombre),
     historial: hist,
     pago: mapPago(pago) || null,
   };
@@ -159,12 +160,12 @@ async function cargarSolicitudes(where, params, conn = pool, bloquear = false) {
   const filas = await q(`SELECT * FROM solicitudes ${where} ORDER BY fecha DESC, id DESC${bloquear ? ' FOR UPDATE' : ''}`, params, conn);
   if (!filas.length) return [];
   const ids = filas.map((f) => f.id);
-  const docs = await q('SELECT solicitud_id, nombre FROM documentos_solicitud WHERE solicitud_id IN (?) ORDER BY id', [ids], conn);
+  const docs = await q('SELECT solicitud_id, nombre, (archivo IS NOT NULL) AS tiene FROM documentos_solicitud WHERE solicitud_id IN (?) ORDER BY id', [ids], conn);
   const hist = await q('SELECT solicitud_id, fecha, texto FROM historial_solicitud WHERE solicitud_id IN (?) ORDER BY fecha, id', [ids], conn);
   const pagosF = await q(`SELECT * FROM pagos WHERE solicitud_id IN (?)${bloquear ? ' FOR UPDATE' : ''}`, [ids], conn);
   return filas.map((f) => armarSolicitud(
     f,
-    docs.filter((d) => d.solicitud_id === f.id).map((d) => d.nombre),
+    docs.filter((d) => d.solicitud_id === f.id).map((d) => ({ nombre: d.nombre, tiene: !!Number(d.tiene) })),
     hist.filter((h) => h.solicitud_id === f.id).map((h) => ({ fecha: h.fecha, texto: h.texto })),
     pagosF.find((p) => p.solicitud_id === f.id),
   ));
@@ -273,9 +274,32 @@ async function verificarConexion() {
   await q('SELECT 1 FROM usuarios LIMIT 1');
 }
 
+// Archivos adjuntos (vista previa en secretaría y en el portal del apoderado)
+const archivos = {
+  async guardar(solicitudId, nombre, { mime, archivoNombre, datos }, conn = pool) {
+    await q(`INSERT INTO documentos_solicitud (solicitud_id, nombre, archivo, mime, archivo_nombre) VALUES (?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE archivo = VALUES(archivo), mime = VALUES(mime), archivo_nombre = VALUES(archivo_nombre)`,
+    [solicitudId, nombre, datos, mime, archivoNombre], conn);
+  },
+  async obtener(solicitudId, nombre) {
+    const [f] = await q('SELECT archivo, mime, archivo_nombre FROM documentos_solicitud WHERE solicitud_id = ? AND nombre = ? AND archivo IS NOT NULL', [solicitudId, nombre]);
+    return f ? { datos: f.archivo, mime: f.mime, archivoNombre: f.archivo_nombre } : null;
+  },
+};
+
+// Migración: una base creada con la versión anterior recibe las columnas del archivo
+async function migrar() {
+  const cols = await q(`SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS
+                        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'documentos_solicitud'`);
+  const hay = new Set(cols.map((x) => x.c));
+  const faltan = [['archivo', 'MEDIUMBLOB NULL'], ['mime', 'VARCHAR(40) NULL'], ['archivo_nombre', 'VARCHAR(150) NULL']].filter(([c]) => !hay.has(c));
+  for (const [c, tipo] of faltan) await q(`ALTER TABLE documentos_solicitud ADD COLUMN ${c} ${tipo}`);
+  if (faltan.length) console.log(`Migración: columnas ${faltan.map(([c]) => c).join(', ')} agregadas a documentos_solicitud.`);
+}
+
 module.exports = {
   opcionesSSL,
-  pool, transaccion, verificarConexion, hoy,
+  pool, transaccion, verificarConexion, migrar, hoy, archivos,
   usuarios, institucion, costos, secciones, solicitudes, pagos, intentos, eventos,
   catalogo: { niveles: semilla.niveles, grados: semilla.grados },
   getNivel: semilla.getNivel, getGrado: semilla.getGrado, calcularEdad: semilla.calcularEdad,

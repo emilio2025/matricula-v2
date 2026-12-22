@@ -1,5 +1,5 @@
 const { Router } = require('express');
-const { solicitudes, secciones, institucion, pagos, transaccion, hoy, getNivel, getGrado, calcularEdad } = require('../db');
+const { solicitudes, secciones, institucion, pagos, archivos, transaccion, hoy, getNivel, getGrado, calcularEdad } = require('../db');
 const { verificarToken, permitir } = require('../middleware/auth');
 const v = require('../utils/validar');
 
@@ -41,6 +41,35 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   const s = await buscarPropia(req, res);
   if (s) res.json(s);
+});
+
+// Archivos permitidos: se revisa el contenido real (firma del archivo), no solo la extensión
+const FIRMAS = { 'application/pdf': [0x25, 0x50, 0x44, 0x46], 'image/png': [0x89, 0x50, 0x4e, 0x47], 'image/jpeg': [0xff, 0xd8, 0xff], 'image/webp': [0x52, 0x49, 0x46, 0x46] };
+const MAX_ARCHIVO = 3 * 1024 * 1024;
+
+// POST /api/solicitudes/:id/archivos — el apoderado sube el archivo de un requisito
+router.post('/:id/archivos', permitir('apoderado'), async (req, res) => {
+  const s = await buscarPropia(req, res);
+  if (!s) return;
+  if (!['pendiente', 'observada'].includes(s.estado)) return res.status(409).json({ error: 'Solo se pueden adjuntar archivos mientras la solicitud está en revisión.' });
+  const { nombre, mime, archivoNombre = '', datos } = req.body || {};
+  if (!getNivel(s.nivelId).requisitos.includes(nombre)) return res.status(400).json({ error: 'Requisito no válido.' });
+  if (!FIRMAS[mime] || typeof datos !== 'string') return res.status(400).json({ error: 'Solo se aceptan archivos PDF, PNG, JPG o WEBP.' });
+  const buf = Buffer.from(datos, 'base64');
+  if (!buf.length || buf.length > MAX_ARCHIVO) return res.status(413).json({ error: 'El archivo debe pesar menos de 3 MB.' });
+  if (!FIRMAS[mime].every((b, i) => buf[i] === b)) return res.status(400).json({ error: 'El contenido del archivo no coincide con su tipo.' });
+  await archivos.guardar(s.id, nombre, { mime, archivoNombre: String(archivoNombre).replace(/[^\w.\- áéíóúñÁÉÍÓÚÑ]/g, '').slice(0, 150), datos: buf });
+  res.json(await solicitudes.obtener(s.id));
+});
+
+// GET /api/solicitudes/:id/archivos/:nombre — vista previa (dueño, secretaría o dirección)
+router.get('/:id/archivos/:nombre', async (req, res) => {
+  const s = await buscarPropia(req, res);
+  if (!s) return;
+  const a = await archivos.obtener(s.id, String(req.params.nombre));
+  if (!a) return res.status(404).json({ error: 'Este documento no tiene un archivo cargado (dato de demostración).' });
+  res.set({ 'Content-Type': a.mime, 'Content-Disposition': `inline; filename="${encodeURIComponent(a.archivoNombre || 'documento')}"`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
+  res.send(a.datos);
 });
 
 // POST /api/solicitudes — nueva solicitud de matrícula

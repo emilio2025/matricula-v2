@@ -7,6 +7,7 @@ import StatusBadge from '../../components/StatusBadge';
 import Loader from '../../components/Loader';
 import Icono from '../../components/Icono';
 import Historial from '../../components/Historial';
+import VistaDocumento from '../../components/VistaDocumento';
 
 export default function RevisarSolicitud() {
   const { id } = useParams();
@@ -16,6 +17,7 @@ export default function RevisarSolicitud() {
   const [seccionId, setSeccionId] = useState('');
   const [texto, setTexto] = useState('');
   const [error, setError] = useState('');
+  const [verDoc, setVerDoc] = useState(null); // requisito en vista previa
 
   if (cargando) return <Loader />;
   const s = solicitudes.find((x) => x.id === id);
@@ -60,6 +62,7 @@ export default function RevisarSolicitud() {
 
   return (
     <>
+      {verDoc && <VistaDocumento solicitud={s} nombre={verDoc} onCerrar={() => setVerDoc(null)} />}
       <Link to="/secretaria" className="back"><Icono nombre="atras" tamano={16} /> Volver a solicitudes</Link>
 
       <div className="detail-hero card">
@@ -117,8 +120,8 @@ export default function RevisarSolicitud() {
                 return (
                   <li key={r} className={ok ? 'ok' : 'missing'}>
                     <Icono nombre="documento" tamano={20} />
-                    <span><strong>{r}</strong><small>{ok ? 'Adjuntado · PDF' : 'No adjuntado'}</small></span>
-                    {ok && <button className="icon-btn-light" onClick={() => toast('La vista previa del archivo estará disponible en la V3.', 'info')} aria-label={`Ver ${r}`}><Icono nombre="ojo" tamano={16} /></button>}
+                    <span><strong>{r}</strong><small>{ok ? (s.archivos?.includes(r) ? 'Adjuntado · ver archivo' : 'Adjuntado · dato de prueba') : 'No adjuntado'}</small></span>
+                    {ok && <button className="icon-btn-light" onClick={() => setVerDoc(r)} aria-label={`Ver ${r}`} title="Ver documento"><Icono nombre="ojo" tamano={16} /></button>}
                   </li>
                 );
               })}

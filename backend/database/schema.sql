@@ -112,11 +112,15 @@ CREATE TABLE solicitudes (
 -- Nota: usuario_id no tiene llave foránea porque las solicitudes de demostración
 -- (ux0, ux1, ...) pertenecen a apoderados que no tienen cuenta en el sistema.
 
--- Documentos marcados como entregados en cada solicitud
+-- Documentos entregados en cada solicitud. El archivo (PDF o imagen, hasta 3 MB)
+-- se guarda en la misma base; los datos de demostración solo tienen el nombre.
 CREATE TABLE documentos_solicitud (
-  id            INT          NOT NULL AUTO_INCREMENT,
-  solicitud_id  VARCHAR(20)  NOT NULL,
-  nombre        VARCHAR(100) NOT NULL,
+  id              INT          NOT NULL AUTO_INCREMENT,
+  solicitud_id    VARCHAR(20)  NOT NULL,
+  nombre          VARCHAR(100) NOT NULL,
+  archivo         MEDIUMBLOB   NULL,
+  mime            VARCHAR(40)  NULL,
+  archivo_nombre  VARCHAR(150) NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_documento (solicitud_id, nombre),
   CONSTRAINT fk_documentos_solicitud FOREIGN KEY (solicitud_id) REFERENCES solicitudes(id) ON DELETE CASCADE

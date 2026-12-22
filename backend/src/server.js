@@ -18,6 +18,7 @@ async function iniciar() {
       require('child_process').execFileSync(process.execPath, [require('path').join(__dirname, '..', 'scripts', 'crear-bd.js')], { stdio: 'inherit', env: process.env });
       await db.verificarConexion();
     }
+    await db.migrar();
   } catch (e) {
     console.error(`No se pudo conectar a MySQL (${e.code || e.message}).`);
     console.error('Revisa que MySQL esté encendido, los datos DB_* de backend/.env y que hayas creado la base con: npm run db:crear');

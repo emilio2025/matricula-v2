@@ -21,6 +21,8 @@ La **versión final** agrega lo trabajado en las últimas semanas del curso:
   con imagen de 1200 × 630, datos estructurados `School` (JSON-LD), `robots.txt` y `sitemap.xml`.
 - **Google Analytics 4 (Semana 15)**: `page_view` por ruta, `login`, `sign_up`, `begin_checkout` y
   `purchase` con `transaction_id` (no cuenta dos veces la misma venta).
+- **Documentos adjuntos reales**: el apoderado sube PDF o imágenes (máx. 3 MB, se valida la firma del archivo) y
+  secretaría los ve en una vista previa protegida con el token de sesión.
 - **Seguridad**: Content-Security-Policy con helmet, secretos solo en variables de entorno.
 
 ## Estructura
